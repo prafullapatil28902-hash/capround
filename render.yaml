@@ -1,48 +1,41 @@
-# Render deployment (fallback to Railway). Backend web service + persistent disk.
-# The frontend is deployed separately on Vercel (see frontend/ + DEPLOYMENT.md).
+# Render deployment — FREE tier (demo launch for 10-20 users).
+# The frontend deploys separately on Vercel (see frontend/ + DEPLOYMENT.md).
+#
+# Free tier has no persistent disk, so cap.db ships INSIDE the repo and is read
+# from the app directory. Runtime writes (new signups, payments) live on the
+# ephemeral filesystem for the session — fine for a short demo.
 services:
   - type: web
     name: cap-backend
     runtime: python
-    plan: starter            # starter has a persistent disk; free tier does NOT
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: cap-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: CAP_ENV
         value: production
       - key: PYTHON_VERSION
         value: 3.12.10
-      - key: CAP_DB_PATH
-        value: /var/data/cap.db
-      - key: CAP_PAYMENTS_DIR
-        value: /var/data/payments
-      - key: CAP_BACKUP_DIR
-        value: /var/data/backups
-      # --- set these in the Render dashboard (do NOT hard-code secrets here) ---
+      # Placeholder origin so production boots (it refuses an empty origin).
+      # Update both to the real Vercel URL after the frontend is live.
       - key: CAP_ALLOWED_ORIGINS
-        sync: false           # e.g. https://your-app.vercel.app
+        value: https://placeholder.vercel.app
       - key: CAP_APP_BASE_URL
-        sync: false           # e.g. https://your-app.vercel.app
+        value: https://placeholder.vercel.app
       - key: CAP_TRUST_PROXY
         value: "1"
-      - key: CAP_UPI_ID
-        sync: false
-      - key: CAP_PAYEE_NAME
-        sync: false
       - key: CAP_EMAIL_MODE
-        sync: false           # smtp
-      - key: CAP_EMAIL_FROM
-        sync: false
-      - key: CAP_SMTP_HOST
-        sync: false
-      - key: CAP_SMTP_USER
-        sync: false
-      - key: CAP_SMTP_PASSWORD
-        sync: false
+        value: console
+      - key: CAP_UPI_ID
+        value: placeholder@okhdfcbank
+      - key: CAP_PAYEE_NAME
+        value: CAP Admission Platform
+      - key: CAP_PREMIUM_PRICE
+        value: "199"
+      - key: CAP_PREMIUM_DAYS
+        value: "30"
+      - key: CAP_MAX_SCREENSHOT_KB
+        value: "4096"
