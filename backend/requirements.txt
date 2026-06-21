@@ -1,0 +1,18 @@
+fastapi==0.115.*
+uvicorn[standard]==0.30.*
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1
+pdfplumber>=0.11
+pymupdf>=1.24          # fast text extraction for the DTE/CAP cutoff PDF parser
+reportlab>=4.0
+python-multipart>=0.0.9
+pydantic>=2.5
+
+# Optional layered-PDF-extraction extras (require system deps). The ingestion
+# layer tries them in order and degrades gracefully if any are missing:
+#   pdfplumber (installed above) -> Camelot -> Tabula -> OCR
+# camelot-py[cv]      # needs Ghostscript
+# tabula-py           # needs Java (JRE)
+# pytesseract         # needs the Tesseract OCR binary on PATH
+# pdf2image           # needs Poppler on PATH (for scanned-PDF OCR fallback)

@@ -1,0 +1,48 @@
+# Render deployment (fallback to Railway). Backend web service + persistent disk.
+# The frontend is deployed separately on Vercel (see frontend/ + DEPLOYMENT.md).
+services:
+  - type: web
+    name: cap-backend
+    runtime: python
+    plan: starter            # starter has a persistent disk; free tier does NOT
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: cap-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: CAP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: CAP_DB_PATH
+        value: /var/data/cap.db
+      - key: CAP_PAYMENTS_DIR
+        value: /var/data/payments
+      - key: CAP_BACKUP_DIR
+        value: /var/data/backups
+      # --- set these in the Render dashboard (do NOT hard-code secrets here) ---
+      - key: CAP_ALLOWED_ORIGINS
+        sync: false           # e.g. https://your-app.vercel.app
+      - key: CAP_APP_BASE_URL
+        sync: false           # e.g. https://your-app.vercel.app
+      - key: CAP_TRUST_PROXY
+        value: "1"
+      - key: CAP_UPI_ID
+        sync: false
+      - key: CAP_PAYEE_NAME
+        sync: false
+      - key: CAP_EMAIL_MODE
+        sync: false           # smtp
+      - key: CAP_EMAIL_FROM
+        sync: false
+      - key: CAP_SMTP_HOST
+        sync: false
+      - key: CAP_SMTP_USER
+        sync: false
+      - key: CAP_SMTP_PASSWORD
+        sync: false
